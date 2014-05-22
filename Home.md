@@ -1,6 +1,6 @@
 ### Overview
 
-BigIO is a fast messaging framework written entirely in Java. The framework can run in a single process or across multiple instances running across a network. Message communication in-VM is extremely fast with upwards of 4.6 million messages per second. Communication across multiple instances on a network happens via TCP or UDP connections. Even across the network, the framework can process 300,000 messages per second (150,000 messages sent and 150,000 messages received).
+BigIO is a fast, distributed messaging framework written entirely in Java. The framework can run in a single process or across multiple instances running across a network. Message communication in-VM is extremely fast with upwards of 4.6 million messages per second. Communication across multiple instances on a network happens via TCP or UDP connections. Even across the network, the framework can process around 300,000 messages per second (150,000 messages sent and 150,000 messages received).
 
 #### Wiki Pages
 * [Overview](Home)
