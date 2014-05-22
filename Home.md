@@ -158,3 +158,6 @@ When running with the standard BigIO deployment, a shell is provided that implem
 * mem - displays current memory usage
 * threads - displays all JVM threads
 * whoami - displays the IP address and used ports of the current BigIO process
+* gc - perform a garbage collection
+* exit - exits out of BigIO
+* quit - exits out of BigIO
