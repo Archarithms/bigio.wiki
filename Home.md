@@ -57,15 +57,32 @@ public class Worker {
 #### Messages
 Communication in BigIO is accomplished by sending and receiving messages. A message is a Java object annotated with the `io.bigio.Message` annotation. This annotation alerts the framework that encoding and decoding methods should be constructed for handling the serialization of the object. Messages are not serialized for notifications within a VM; they are sent as-is. However, for communication with other BigIO members, the message must be serialized before being sent over the wire.
 
+#### Sending Messages
+Messages are sent across topics and optionally, partitions. They can be sent right away, or with an optional time offset. `speaker.sendMessage("ATopic", new Message())` will send the message right away, while `speaker.sendMessage("ATopic", new Message(), 1000)` will send a message in 1 second. In order to ensure accurate delivery, all messages are sent immediately and it is left to the receiving BigIO instance to handle the time offset.
+
+For a given topic, messages can be sent in one of 3 ways: Broadcast to all listeners, Round Robin to a single listener in a round robin fashion or Random to a single, random listener. `speaker.setDeliveryType("ATopic", DeliveryType.RANDOM)` will set the delivery type for a given topic.
+
+#### Receiving Messages
+Objects interested in receiving messages over a given topic need only register with the Speaker to receive such objects. The receiver neither knows nor cares if the message has been generated inside the same VM or in an external process.
+
+#### Message Interceptors
+MessageInterceptors are used for intercepting a message before it is sent to the selected listeners. This is useful logging purposes, injecting message latency or even altering messages before they are received. The following example adds an interceptor that logs the contents of a message.
+
+```Java
+speaker.addInterceptor("ATopic", new Interceptor() {
+    @Override
+    public Envelope intercept(Envelope envelope) {
+        System.out.println(envelope.getMessage());
+    }
+});
+```
+
 #### Topics and Partitions
 Messages are sent across topics. Topics are defined as strings. Messages must be sent across a specific topic and listeners must be added to a specific topic. When registering a listener, a regular expression may be used to select the topic across which to listen. 
 
 Partitions are a further filter mechanism. If provided either by the producer or the consumer, the messages will only go to members matching both topic name and partition name. If no partition name is provided, the producer or consumer will register for a topic across all partitions.
 
 It should be noted that topics are strongly typed. An error will occur if the incorrect type of message is sent across a topic.
-
-#### Receiving Messages
-Messages are sent across topics. Objects interested in receiving messages over a given topic need only register with the Speaker to receive such objects. The receiver neither knows nor cares if the message has been generated inside the same VM or in an external process.
 
 #### Putting it All Together
 ```java
@@ -161,3 +178,5 @@ When running with the standard BigIO deployment, a shell is provided that implem
 * gc - perform a garbage collection
 * exit - exits out of BigIO
 * quit - exits out of BigIO
+
+#### Cluster Formation
