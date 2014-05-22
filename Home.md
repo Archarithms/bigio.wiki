@@ -1,0 +1,160 @@
+### Overview
+
+BigIO is a fast messaging framework written entirely in Java. The framework can run in a single process or across multiple instances running across a network. Message communication in-VM is extremely fast with upwards of 4.6 million messages per second. Communication across multiple instances on a network happens via TCP or UDP connections. Even across the network, the framework can process 300,000 messages per second (150,000 messages sent and 150,000 messages received).
+
+#### Wiki Pages
+[Overview](Home)
+[Messaging](Messages)
+[Configuration](Configuration)
+[Command Line Interface](CommandLine)
+
+### Core Concepts
+
+#### The Speaker
+All interaction with BigIO is done via the [io.bigio.Speaker](../blob/master/core/src/main/java/io/bigio/Speaker.java) object. This class allows components to register for events, send events and query the status of the system.
+
+#### Reference Injection
+BigIO is constructed around the Inversion of Control (IoC) concept (see [this Wikipedia article](http://en.wikipedia.org/wiki/Inversion_of_control) for more information). In such a system, object instances are constructed by the framework and injected at runtime. This allows specific implementations to be selected at runtime rather than at compile time. For system objects (such as the Speaker), this ensures that there is a single, common instance and removes the need to "new-up" framework objects.
+
+In BigIO's IoC framework, components are defined by the `@Component` annotation. This alerts the framework that it should handle instantiation of these objects. References to Components are injected via the `@Inject` annotation. The following example should clarify the concept:
+
+```java
+import io.bigio.Component;
+import io.bigio.Inject;
+import io.bigio.Initialize;
+
+@Component
+public class UtilityComponent {
+    // Spring requires a no-argument constructor for components
+    public UtilityComponent () {
+        ...
+    }
+
+    public void doSomething() {
+        ...
+    }
+}
+
+@Component
+public class Worker {
+
+    // Spring will provide an actual object for this field at runtime
+    @Inject
+    private UtilityComponent util;
+
+    public Worker() {
+
+    }
+
+    // Methods with @Initialize will be called once all references have been injected
+    @Initialize
+    public void init() {
+        util.doSomething();
+    }
+}
+```
+
+#### Messages
+Communication in BigIO is accomplished by sending and receiving messages. A message is a Java object annotated with the `io.bigio.Message` annotation. This annotation alerts the framework that encoding and decoding methods should be constructed for handling the serialization of the object. Messages are not serialized for notifications within a VM; they are sent as-is. However, for communication with other BigIO members, the message must be serialized before being sent over the wire.
+
+#### Topics and Partitions
+Messages are sent across topics. Topics are defined as strings. Messages must be sent across a specific topic and listeners must be added to a specific topic. When registering a listener, a regular expression may be used to select the topic across which to listen. 
+
+Partitions are a further filter mechanism. If provided either by the producer or the consumer, the messages will only go to members matching both topic name and partition name. If no partition name is provided, the producer or consumer will register for a topic across all partitions.
+
+It should be noted that topics are strongly typed. An error will occur if the incorrect type of message is sent across a topic.
+
+#### Receiving Messages
+Messages are sent across topics. Objects interested in receiving messages over a given topic need only register with the Speaker to receive such objects. The receiver neither knows nor cares if the message has been generated inside the same VM or in an external process.
+
+#### Putting it All Together
+```java
+@Message
+public class MyMessage {
+    private String message;
+
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+}
+
+@Component
+public class Consumer {
+    
+    @Inject
+    private Speaker speaker;
+
+    public Consumer () {
+
+    }
+
+    @Initialize
+    public void initialize() {
+        speaker.addListener("MyTopic", new MessageListener<MyMessage>() {
+            @Override
+            public void receive(MyMessage message) {
+                System.out.println(message.getMessage());
+            }
+        });
+    }
+}
+
+@Component
+public class Producer {
+
+    @Inject
+    private Speaker speaker;
+
+    public Producer() {
+
+    }
+
+    @Initialize
+    public void init() {
+        new Thread() {
+            @Override
+            public void run() {
+                try {
+                    while(true) {
+                        MyMessage message = new MyMessage();
+                        message.setMessage("Hello World!");
+                        speaker.send("MyTopic", message);
+
+                        Thread.sleep(1000l);
+                    }
+                } catch(Exception ex) {
+
+                }
+            }
+        }.start();
+    }
+}
+```
+
+In the previous example, three components are defined: a message, a message producer and a message consumer. The message producer will send messages across the topic "MyTopic" once per second. The consumer will simply print the string within the message. Even if the producer and consumer are in separate instances of BigIO separated by a network, the messages will still be delivered.
+
+#### Deployment
+Messages and components can be in any number of jars. The [Runtime](../tree/master/runtime) project constructs a fully functional package of BigIO.  It is a Maven project that produces a .zip file and a .tar.gz file that, when extracted, provides a complete installation of the software. In order to deploy a set of jars to BigIO, simply place the jars in the "components" directory of the extracted installation and start the system via the "run.bat" or "run.sh" script. BigIO will automatically detect the components and instantiate them.
+
+#### Alternate Deployment
+It is possible to embed BigIO inside an existing project using the bootstrap method. The [io.bigio.Starter](../blob/master/core/src/main/java/io/bigio/Starter.java) class provides a bootstrap method that will return a fully capable Speaker object, ready for messaging. In order to use this facility, the BigIO agent must be started on the process wishing to embed BigIO. This is done by passing in the following parameter to the JVM:
+```Java
+-javaagent:bigio-agent-<version>.jar
+```
+
+#### BigIO Shell
+When running with the standard BigIO deployment, a shell is provided that implements several command line interface options. In addition, it is possible to create your own shell command by implementing the [io.bigio.CommandLine](../blob/master/core/src/main/java/io/bigio/CommandLine.java) interface. The provided commands are as follows:
+* help - displays a list of installed commands
+* log - sets the log level of the console appender
+* tag - displays and sets tags associated with BigIO cluster members
+* members - displays all known BigIO cluster members
+* components - displays a list of of all installed components in the current BigIO instance
+* listeners - displays all listeners across a BigIO cluster
+* net - displays information about all network interfaces on the current machine
+* mem - displays current memory usage
+* threads - displays all JVM threads
+* whoami - displays the IP address and used ports of the current BigIO process
