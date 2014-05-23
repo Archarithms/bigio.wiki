@@ -15,7 +15,7 @@ import io.bigio.Initialize;
 
 @Component
 public class UtilityComponent {
-    // Spring requires a no-argument constructor for components
+    // BigIO requires a no-argument constructor for components
     public UtilityComponent () {
         ...
     }
