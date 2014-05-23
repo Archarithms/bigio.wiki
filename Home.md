@@ -28,7 +28,7 @@ public class UtilityComponent {
 @Component
 public class Worker {
 
-    // Spring will provide an actual object for this field at runtime
+    // BigIO will provide an actual object for this field at runtime
     @Inject
     private UtilityComponent util;
 
