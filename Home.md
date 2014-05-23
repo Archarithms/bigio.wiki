@@ -44,6 +44,8 @@ public class Worker {
 }
 ```
 
+While BigIO provides a light-weight container capability, it is possible and often desirable to use other technologies such as Spring or Juice. To facilitate this, BigIO provides a static bootstrap method that will instantiate BigIO and return a fully functional Speaker object. In order to bootstrap the system, simply call `Starter.bootstrap()`
+
 #### Messages
 Communication in BigIO is accomplished by sending and receiving messages. A message is a Java object annotated with the `io.bigio.Message` annotation. This annotation alerts the framework that encoding and decoding methods should be constructed for handling the serialization of the object. Messages are not serialized for notifications within a VM; they are sent as-is. However, for communication with other BigIO members, the message must be serialized before being sent over the wire.
 
