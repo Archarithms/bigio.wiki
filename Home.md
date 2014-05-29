@@ -57,6 +57,21 @@ For a given topic, messages can be sent in one of 3 ways: Broadcast to all liste
 #### Receiving Messages
 Objects interested in receiving messages over a given topic need only register with the Speaker to receive such objects. The receiver neither knows nor cares if the message has been generated inside the same VM or in an external process.
 
+```Java
+// As an anonymous inner class
+speaker.addListener("ATopic", new MessageListener<MyMessage>() {
+    @Override
+    public void receive(MyMessage message) {
+        // process message
+    }
+});
+
+// As a Lambda expression
+speaker.addListener("ATopic", (MessageListener message) -> {
+    // process message
+});
+```
+
 #### Message Interceptors
 MessageInterceptors are used for intercepting a message before it is sent to the selected listeners. This is useful logging purposes, injecting message latency or even altering messages before they are received. The following example adds an interceptor that logs the contents of a message.
 
