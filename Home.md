@@ -73,13 +73,13 @@ speaker.addListener("ATopic", (MyMessage message) -> {
 ```
 
 #### Message Interceptors
-MessageInterceptors are used for intercepting a message before it is sent to the selected listeners. This is useful logging purposes, injecting message latency or even altering messages before they are received. The following example adds an interceptor that logs the contents of a message.
+MessageInterceptors are used for intercepting a message before it is processed by the listeners. This is useful logging purposes, injecting message latency or even altering messages before they are received. The main difference between Interceptors and Listeners is that Interceptors work on the Envelope object. Envelopes contain the decoded message payload as well as meta-data e.g., sender, topic, partition etc. The following example adds an interceptor that logs the sender of the message.
 
 ```Java
 speaker.addInterceptor("ATopic", new Interceptor() {
     @Override
     public Envelope intercept(Envelope envelope) {
-        System.out.println(envelope.getMessage());
+        System.out.println(envelope.getSenderKey());
     }
 });
 ```
