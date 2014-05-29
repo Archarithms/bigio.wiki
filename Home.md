@@ -67,7 +67,7 @@ speaker.addListener("ATopic", new MessageListener<MyMessage>() {
 });
 
 // As a Lambda expression
-speaker.addListener("ATopic", (MessageListener message) -> {
+speaker.addListener("ATopic", (MyMessage message) -> {
     // process message
 });
 ```
