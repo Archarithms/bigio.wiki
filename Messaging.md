@@ -1,7 +1,7 @@
 ### BigIO Messaging
 
 #### Overview
-A message in BigIO is simply a plain Java object that is annotated with the [io.bigio.Message] annotation, and adheres to a few simple rules. The annotation and the rules ensure that the framework knows how to serialize the message so it can be sent across the network. Messages are serialized using the [MsgPack](http://msgpack.org/) protocol. MsgPack is essentially a generic way of bit-packing messages. This makes for extremely small messages and very fast encoding/decoding. The mechanisms for encoding and decoding are constructed at runtime via byte-code injection. This ensures common serialization with very minimal overhead.
+A message in BigIO is simply a plain Java object that is annotated with the [io.bigio.Message](../blob/master/core/src/main/java/io/bigio/Message.java) annotation, and adheres to a few simple rules. The annotation and the rules ensure that the framework knows how to serialize the message so it can be sent across the network. Messages are serialized using the [MsgPack](http://msgpack.org/) protocol. MsgPack is essentially a generic way of bit-packing messages. This makes for extremely small messages and very fast encoding/decoding. The mechanisms for encoding and decoding are constructed at runtime via byte-code injection. This ensures common serialization with very minimal overhead.
 
 
 
@@ -22,6 +22,7 @@ Messages may contain any number of the following types:
 4. References to other objects marked with the `Message` annotation
 5. Lists of message objects
 6. Maps of strings to message objects
+7. Enumerations
 
 The following rules apply to message objects:
 
@@ -34,7 +35,7 @@ The following rules apply to message objects:
     - e.g., `List<List<List<Integer>>>` is how a three-dimensional Matrix would be represented
 
 #### Registering for Messages
-All framework messaging occurs through the [com.a2i.sim.Speaker](../blob/master/core/src/main/java/com/a2i/sim/Speaker.java) object. The Speaker defines the following methods for registering and un-registering message listeners:
+All framework messaging occurs through the [io.bigio.Speaker](../blob/master/core/src/main/java/io/bigio/Speaker.java) object. The Speaker defines the following methods for registering and un-registering message listeners:
 
 To add a message consumer on a topic:
 `public <T> void addListener(String topic, MessageListener<T> listener)`
@@ -46,7 +47,7 @@ To remove all message consumers on a topic:
 `public <T> void removeAllListeners(String topic)`
 
 #### Receiving Messages
-The [com.a2i.sim.MessageListener](../blob/master/core/src/main/java/com/a2i/sim/MessageListener.java) interface defines a message consumer. In order to receive messages, it is necessary to construct a listener and register it with the Speaker object. The following example demonstrates how this occurs:
+The [io.bigio.MessageListener](../blob/master/core/src/main/java/io/bigio/MessageListener.java) interface defines a message consumer. In order to receive messages, it is necessary to construct a listener and register it with the Speaker object. The following example demonstrates how this occurs:
 
 ```java
 speaker.addListener("SomeTopic", new MessageListener<SomeMessage>() {
