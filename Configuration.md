@@ -1,4 +1,14 @@
-The spirit behind BigIO configuration is default settings that "just work," but control if you need it. The [io.bigio.Parameters](../blob/master/core/src/main/java/io/bigio/Parameters.java) class provides access to the BigIO configuration structure. It loads any file in the "config" directory of the installation that ends in .properties. It will also put all properties into the System configuration i.e., System.getProperties("your.property") will return a valid result. The configuration options for BigIO are as follows:
+The spirit behind BigIO configuration is default settings that "just work," but control if you need it. The [io.bigio.Parameters](../blob/master/core/src/main/java/io/bigio/Parameters.java) class provides access to the BigIO configuration structure. It loads any file in the "config" directory of the installation that ends in .properties. It will also put all properties into the System configuration i.e., System.getProperties("your.property") will return a valid result. 
+
+```Java
+// returns the property value if it exists, or null if it does not
+Parameters.INSTANCE.getProperty("my.property"); 
+
+// returns the property value if it exists, or "defaultValue" if it does not
+Parameters.INSTANCE.getProperty("my.property", "defaultValue");
+```
+
+The configuration options for BigIO are as follows:
 
 | Parameter | Description | Values | Default Value |
 | --------- | ----------- | ------ | ------------- |
