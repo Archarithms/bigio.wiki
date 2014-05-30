@@ -10,8 +10,8 @@ Parameters.INSTANCE.getProperty("my.property", "defaultValue");
 
 The configuration options for BigIO are as follows:
 
-| Parameter | Description | Values | Default Value |
-| --------- | ----------- | ------ | ------------- |
+| Parameter | Description | Type | Default Value |
+| --------- | ----------- | ---- | ------------- |
 | io.bigio.protocol | controls the network protocol for messages | "tcp" or "udp" | "tcp" |
 | io.bigio.port.gossip | the port number used to gossip cluster state | integer | random unused port |
 | io.bigio.port.data | the port number used to send messages | integer | random unused port |
