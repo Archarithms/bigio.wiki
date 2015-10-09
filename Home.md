@@ -212,5 +212,3 @@ When running with the standard BigIO deployment, a shell is provided that implem
 * gc - perform a garbage collection
 * exit - exits out of BigIO
 * quit - exits out of BigIO
-
-#### Cluster Formation
